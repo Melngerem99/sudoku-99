@@ -35,7 +35,7 @@ Reviewed the handoff, README, all available Kiro steering/spec files, and all pr
 
 **Recommendation:** Completed in Phase 10.0. The toolbar Pause/Resume control freezes active time and board changes; backgrounding pauses until explicit resume; standard, imported, and date-bound daily progress restore consistently. The selected clock contract and implementation details are recorded in [the Phase 10.0 plan](PHASE-10.0-PAUSE-RESUME-PLAN.md).
 
-**Success check:** Covered by controller and persistence tests; `npm run verify` passes with 400 tests. Manual screen-reader and installed-PWA interruption checks remain outstanding.
+**Success check:** Covered by controller and persistence tests; `npm run verify` passes (400 tests at Phase 10.0 completion; 702 tests as of Phase 12.0). Manual screen-reader and installed-PWA interruption checks remain outstanding.
 
 **Historical evidence:** The assessment identified the absence of a pause control and paused-save field in the baseline reviewed on 2026-09-30.
 

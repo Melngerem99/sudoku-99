@@ -11,6 +11,8 @@ import { generate } from './services/generator';
 import { getHashPuzzle, validate, clearHash } from './services/import-export';
 import { scheduleSave as persistScheduleSave, cancelScheduledSave, saveImmediate, load as loadPersistence, clear as clearPersistence } from './services/persistence';
 import { recordGameStart, recordWin, recordLoss } from './services/statistics';
+import { recordHistory } from './services/history';
+import type { HistoryEntry } from './services/history';
 import { getDateKey, getTodayStatus, getPuzzleForDate, loadProgress, loadActiveProgress, saveProgress, clearProgress, deactivateActiveProgress, recordCompletion, getShareText } from './services/daily';
 import { $btn } from './ui/dom-helpers';
 import { announce, FocusTrap, setAppAriaHidden } from './ui/accessibility';
@@ -997,9 +999,9 @@ function endGame(won: boolean) {
   // Record statistics (skip empty mode — no tracked difficulty)
   if (!emptyMode && !dailyMode) {
     if (won) {
-      recordWin(currentDifficulty, timerSeconds, hintsUsedThisGame);
+      recordWin(currentDifficulty, timerSeconds, hintsUsedThisGame, mistakes);
     } else {
-      recordLoss(currentDifficulty, timerSeconds, hintsUsedThisGame);
+      recordLoss(currentDifficulty, timerSeconds, hintsUsedThisGame, mistakes);
     }
   }
 
@@ -1007,6 +1009,18 @@ function endGame(won: boolean) {
   if (dailyMode && won) {
     recordCompletion(activeDailyDateKey!, timerSeconds, mistakes, hintsUsedThisGame);
     updateDailyBadge();
+  }
+
+  // Record per-game history (all puzzle types including daily; skip empty mode)
+  if (!emptyMode) {
+    recordHistory({
+      type:        puzzleSource as HistoryEntry['type'],
+      difficulty:  currentDifficulty,
+      timeSeconds: timerSeconds,
+      mistakes,
+      outcome:     won ? 'win' : 'loss',
+      hintsUsed:   hintsUsedThisGame,
+    });
   }
 
   const m = Math.floor(timerSeconds / 60).toString().padStart(2, "0");

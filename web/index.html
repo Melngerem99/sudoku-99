@@ -636,67 +636,120 @@
       <button id="btn-stats-close" aria-label="Close statistics">✕</button>
     </div>
 
-    <!-- Summary row -->
-    <div class="stats-summary" role="group" aria-label="Overall statistics">
-      <div class="stats-summary-item">
-        <div class="stats-value" id="stats-total-games">0</div>
-        <div class="stats-label">Played</div>
-      </div>
-      <div class="stats-summary-item">
-        <div class="stats-value" id="stats-win-pct">—</div>
-        <div class="stats-label">Win %</div>
-      </div>
-      <div class="stats-summary-item">
-        <div class="stats-value" id="stats-current-streak">0</div>
-        <div class="stats-label">Streak</div>
-      </div>
-      <div class="stats-summary-item">
-        <div class="stats-value" id="stats-longest-streak">0</div>
-        <div class="stats-label">Best</div>
-      </div>
+    <!-- Tab bar -->
+    <div class="stats-tabs" role="tablist" aria-label="Statistics sections">
+      <button id="stats-tab-summary"
+              class="stats-tab-btn"
+              role="tab"
+              aria-selected="true"
+              aria-controls="stats-summary-pane">Summary</button>
+      <button id="stats-tab-history"
+              class="stats-tab-btn"
+              role="tab"
+              aria-selected="false"
+              aria-controls="stats-history-pane">History</button>
     </div>
 
-    <!-- Per-difficulty table -->
-    <div class="stats-table-wrap">
-      <table class="stats-table" aria-label="Statistics by difficulty">
-        <thead>
-          <tr>
-            <th scope="col">Difficulty</th>
-            <th scope="col">Won</th>
-            <th scope="col">Lost</th>
-            <th scope="col">Best</th>
-            <th scope="col">Avg</th>
-          </tr>
-        </thead>
-        <tbody id="stats-table-body">
-          <tr><td>Easy</td><td id="stats-easy-won">0</td><td id="stats-easy-lost">0</td><td id="stats-easy-best">—</td><td id="stats-easy-avg">—</td></tr>
-          <tr><td>Medium</td><td id="stats-medium-won">0</td><td id="stats-medium-lost">0</td><td id="stats-medium-best">—</td><td id="stats-medium-avg">—</td></tr>
-          <tr><td>Hard</td><td id="stats-hard-won">0</td><td id="stats-hard-lost">0</td><td id="stats-hard-best">—</td><td id="stats-hard-avg">—</td></tr>
-          <tr><td>Expert</td><td id="stats-expert-won">0</td><td id="stats-expert-lost">0</td><td id="stats-expert-best">—</td><td id="stats-expert-avg">—</td></tr>
-          <tr><td>Imported / Manual</td><td id="stats-imported-won">0</td><td id="stats-imported-lost">0</td><td id="stats-imported-best">—</td><td id="stats-imported-avg">—</td></tr>
-        </tbody>
-      </table>
-    </div>
+    <!-- Summary pane (existing content wrapped) -->
+    <div id="stats-summary-pane"
+         role="tabpanel"
+         aria-labelledby="stats-tab-summary">
 
-    <!-- Extra stats -->
-    <div class="stats-extras">
-      <div class="stats-extra-row">
-        <span>Total Play Time</span>
-        <span id="stats-total-time">00:00</span>
+      <!-- Summary row -->
+      <div class="stats-summary" role="group" aria-label="Overall statistics">
+        <div class="stats-summary-item">
+          <div class="stats-value" id="stats-total-games">0</div>
+          <div class="stats-label">Played</div>
+        </div>
+        <div class="stats-summary-item">
+          <div class="stats-value" id="stats-win-pct">—</div>
+          <div class="stats-label">Win %</div>
+        </div>
+        <div class="stats-summary-item">
+          <div class="stats-value" id="stats-current-streak">0</div>
+          <div class="stats-label">Streak</div>
+        </div>
+        <div class="stats-summary-item">
+          <div class="stats-value" id="stats-longest-streak">0</div>
+          <div class="stats-label">Best</div>
+        </div>
       </div>
-      <div class="stats-extra-row">
-        <span>Hints Used</span>
-        <span id="stats-hints-used">0</span>
-      </div>
-    </div>
 
-    <!-- Reset -->
-    <div class="stats-actions">
-      <button id="btn-stats-reset" class="settings-action-btn">
-        <span class="action-icon" aria-hidden="true">🗑️</span>
-        Reset Statistics
-      </button>
-    </div>
+      <!-- Per-difficulty table -->
+      <div class="stats-table-wrap">
+        <table class="stats-table" aria-label="Statistics by difficulty">
+          <thead>
+            <tr>
+              <th scope="col">Difficulty</th>
+              <th scope="col">Won</th>
+              <th scope="col">Lost</th>
+              <th scope="col">Best</th>
+              <th scope="col">Avg</th>
+            </tr>
+          </thead>
+          <tbody id="stats-table-body">
+            <tr><td>Easy</td><td id="stats-easy-won">0</td><td id="stats-easy-lost">0</td><td id="stats-easy-best">—</td><td id="stats-easy-avg">—</td></tr>
+            <tr><td>Medium</td><td id="stats-medium-won">0</td><td id="stats-medium-lost">0</td><td id="stats-medium-best">—</td><td id="stats-medium-avg">—</td></tr>
+            <tr><td>Hard</td><td id="stats-hard-won">0</td><td id="stats-hard-lost">0</td><td id="stats-hard-best">—</td><td id="stats-hard-avg">—</td></tr>
+            <tr><td>Expert</td><td id="stats-expert-won">0</td><td id="stats-expert-lost">0</td><td id="stats-expert-best">—</td><td id="stats-expert-avg">—</td></tr>
+            <tr><td>Imported / Manual</td><td id="stats-imported-won">0</td><td id="stats-imported-lost">0</td><td id="stats-imported-best">—</td><td id="stats-imported-avg">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Extra stats -->
+      <div class="stats-extras">
+        <div class="stats-extra-row">
+          <span>Total Play Time</span>
+          <span id="stats-total-time">00:00</span>
+        </div>
+        <div class="stats-extra-row">
+          <span>Hints Used</span>
+          <span id="stats-hints-used">0</span>
+        </div>
+      </div>
+
+      <!-- Reset -->
+      <div class="stats-actions">
+        <button id="btn-stats-reset" class="settings-action-btn">
+          <span class="action-icon" aria-hidden="true">🗑️</span>
+          Reset Statistics
+        </button>
+      </div>
+
+    </div><!-- /stats-summary-pane -->
+
+    <!-- History pane -->
+    <div id="stats-history-pane"
+         role="tabpanel"
+         aria-labelledby="stats-tab-history"
+         hidden>
+      <div class="stats-history-list-wrap">
+        <table class="stats-history-table" aria-label="Game history">
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Type</th>
+              <th scope="col">Diff</th>
+              <th scope="col">Time</th>
+              <th scope="col">Err</th>
+              <th scope="col">Hints</th>
+              <th scope="col">Result</th>
+            </tr>
+          </thead>
+          <tbody id="stats-history-list"></tbody>
+        </table>
+        <p id="stats-history-empty" class="stats-history-empty" hidden>
+          No games recorded yet.
+        </p>
+      </div>
+      <div class="stats-history-actions">
+        <button id="btn-history-clear" class="settings-action-btn">
+          <span class="action-icon" aria-hidden="true">🗑️</span>
+          Clear History
+        </button>
+      </div>
+    </div><!-- /stats-history-pane -->
 
   </aside>
 

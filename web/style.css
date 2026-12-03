@@ -1491,6 +1491,98 @@ button:focus-visible {
   padding: 8px 20px 4px;
 }
 
+/* ── History tab bar ──────────────────────────────────────────────────── */
+.stats-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--cell-border);
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.stats-tab-btn {
+  flex: 1;
+  padding: 10px 0;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.stats-tab-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.stats-tab-btn[aria-selected="true"] {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stats-tab-btn { transition: none; }
+}
+
+/* ── Pane visibility ──────────────────────────────────────────────────── */
+#stats-summary-pane[hidden],
+#stats-history-pane[hidden] { display: none; }
+
+/* ── History table ────────────────────────────────────────────────────── */
+.stats-history-list-wrap {
+  overflow-y: auto;
+  max-height: 40vh;
+  padding: 0 20px;
+}
+
+.stats-history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.75rem;
+}
+
+.stats-history-table th,
+.stats-history-table td {
+  padding: 6px 4px;
+  text-align: left;
+  border-bottom: 1px solid var(--cell-border);
+  white-space: nowrap;
+}
+
+.stats-history-table th {
+  font-weight: 600;
+  color: var(--text-secondary);
+  position: sticky;
+  top: 0;
+  background: var(--drawer-bg);
+}
+
+.stats-history-table tbody tr:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.stats-history-empty {
+  text-align: center;
+  padding: 32px 20px;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+/* ── History actions ──────────────────────────────────────────────────── */
+.stats-history-actions {
+  padding: 12px 20px 4px;
+  display: flex;
+  justify-content: center;
+}
+
+#btn-history-clear {
+  min-width: 44px;
+  min-height: 44px;
+}
+
 /* ═══════════════════════════════════════════════════════════════════════ */
 /* 9. DAILY CHALLENGE PANEL                                                */
 /* ═══════════════════════════════════════════════════════════════════════ */

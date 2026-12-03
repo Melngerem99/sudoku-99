@@ -10,7 +10,7 @@
 - The inactive pause dialog is both hidden and inert. When Pause covers another dialog, its ARIA/inert state and the prior focus target are restored after Resume or Escape. Focus returns after the toolbar Pause action becomes visible.
 - Daily progress remains stored under its captured UTC date. An active-date marker restores the same puzzle after reload across midnight; the Daily panel offers a separate Continue action for an unfinished earlier daily without replacing today's progress.
 - Controller integration tests cover pause/resume, timer intervals, blocked input, background transitions, imported-game restore, daily rollover, and covered-dialog focus/accessibility state.
-- Automated verification: `npm run verify` passes with 400 tests. Manual keyboard/screen-reader and installed-PWA checks remain outstanding.
+- Automated verification: `npm run verify` passes (400 tests at Phase 10.0 completion; 702 tests as of Phase 12.0). Manual keyboard/screen-reader and installed-PWA checks remain outstanding.
 
 ## Goal
 

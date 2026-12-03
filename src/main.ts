@@ -19,6 +19,7 @@ import * as PersistenceModule from './services/persistence';
 import * as StatisticsModule from './services/statistics';
 import * as ImportExportModule from './services/import-export';
 import * as GeneratorModule from './services/generator';
+import * as HistoryModule from './services/history';
 
 // ─── UI Helpers ─────────────────────────────────────────────────────────────
 
@@ -143,11 +144,20 @@ if (typeof window !== 'undefined') {
     generateSync: GeneratorModule.generateSync,
   };
 
+  (window as any).History = {
+    recordHistory: HistoryModule.recordHistory,
+    getHistory:    HistoryModule.getHistory,
+    clearHistory:  HistoryModule.clearHistory,
+    loadHistory:   HistoryModule.loadHistory,
+  };
+
   (window as any).StatisticsController = {
-    init: StatisticsControllerModule.init,
-    open: StatisticsControllerModule.open,
-    close: StatisticsControllerModule.close,
-    refresh: StatisticsControllerModule.refresh,
+    init:           StatisticsControllerModule.init,
+    open:           StatisticsControllerModule.open,
+    close:          StatisticsControllerModule.close,
+    refresh:        StatisticsControllerModule.refresh,
+    switchTab:      StatisticsControllerModule.switchTab,
+    refreshHistory: StatisticsControllerModule.refreshHistory,
   };
 
   (window as any).AnalysisController = {

@@ -1,6 +1,6 @@
 # Sudoku-99 Current Status
 
-**Updated:** 2026-10-15
+**Updated:** 2026-12-15
 
 ## Product
 
@@ -30,6 +30,7 @@ Run the app locally using the instructions in [README.md](../README.md).
 - Puzzle import/export and URL sharing
 - Pause/Resume for generated, imported, and daily timed games, including background pause and date-bound daily restore
 - Phase 12.0 Manual Puzzle Entry: entry lifecycle, finish-entry validation, imported statistics, candidate workflow, and session restoration
+- Phase 13.0 Local Performance History: complete — per-game history log, Statistics History tab, and Clear History workflow
 - Phase 9.0 Feature Gap Assessment
 - Phase 10.0 implementation and current dark/light/mobile repository screenshots
 - Window shim audit, DOM shim cleanup, and technique-splitting feasibility study
@@ -45,7 +46,7 @@ Automated verification is green. Release-readiness follow-ups remain:
 - Perform manual keyboard and NVDA/VoiceOver checks
 - Verify installed-PWA offline/update/interruption behavior on iOS Safari and Android Chrome
 
-Product opportunities from [FEATURE-GAP-ASSESSMENT.md](FEATURE-GAP-ASSESSMENT.md) include post-game personal performance history and an optional, replayable first-game orientation. Technique practice and Sudoku variants remain exploratory.
+Additional product opportunities include an optional, replayable first-game orientation. Technique practice and Sudoku variants remain exploratory.
 
 ## Closed Investigations
 

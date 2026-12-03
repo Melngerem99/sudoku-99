@@ -1,7 +1,7 @@
 # Phase 11.6 - Manual Release Validation Checklist
 
 **Purpose:** Record manual accessibility, device, offline, persistence, and mobile acceptance for the release candidate.
-**Engineering status:** Phase 11 implementation is complete. Automated baseline: 633 tests pass; `npm run verify` passes.
+**Engineering status:** Phase 11 implementation is complete. Automated baseline at Phase 11 engineering completion: 633 tests. Current baseline as of Phase 12.0: **702 tests**; `npm run verify` passes.
 **Release status:** Pending completion and sign-off of this checklist. Automated checks do not replace these manual runs.
 
 ## Sign-off Record

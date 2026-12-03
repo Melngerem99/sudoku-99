@@ -14,7 +14,7 @@ Sudoku-99 is a local-first Sudoku game for the web. Generate puzzles, track your
 - Daily Challenges with a UTC reset, progress, completion history, and shareable results
 - Pause and Resume for timed games; backgrounding pauses the clock and requires an explicit resume
 - Hints with technique explanations, candidate highlights, and a step-by-step solver
-- Statistics for wins, losses, times, hints, mistakes, and streaks
+- Statistics for wins, losses, times, hints, mistakes, and streaks, with a per-game History tab showing recent completed games
 - Local Puzzle Library with filters and favorites
 - Puzzle import, export, and URL sharing
 - Undo/redo, pencil marks, conflict detection, and solution reveal

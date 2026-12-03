@@ -17,7 +17,9 @@ function createMockElement(tag, id) {
     id: id || '',
     className: '',
     textContent: '',
-    innerHTML: '',
+    get innerHTML() { return el._innerHTML || ''; },
+    set innerHTML(value) { el._innerHTML = String(value); el.children = []; },
+    _innerHTML: '',
     disabled: false,
     checked: false,
     value: '',
@@ -36,8 +38,9 @@ function createMockElement(tag, id) {
       },
       contains(cls) { return el._classes.has(cls); },
     },
-    setAttribute(name, val) { el['_attr_' + name] = val; },
-    getAttribute(name) { return el['_attr_' + name] || null; },
+    setAttribute(name, val) { el['_attr_' + name] = val; el['_has_attr_' + name] = true; },
+    getAttribute(name) { return el['_has_attr_' + name] ? el['_attr_' + name] : null; },
+    removeAttribute(name) { delete el['_attr_' + name]; delete el['_has_attr_' + name]; },
     addEventListener(event, fn) {
       if (!el._listeners[event]) el._listeners[event] = [];
       el._listeners[event].push(fn);
@@ -63,6 +66,12 @@ function setupControllerDOM() {
     elements[id] = el;
     return el;
   }
+
+  // Modal overlay (used by showModal)
+  reg('div', 'modal-overlay');
+  reg('span', 'modal-title');
+  reg('div', 'modal-body');
+  reg('div', 'modal-footer');
 
   // Statistics panel
   reg('div', 'stats-panel');
@@ -92,6 +101,17 @@ function setupControllerDOM() {
   reg('span', 'stats-longest-streak');
   reg('span', 'stats-total-time');
   reg('span', 'stats-hints-used');
+  reg('button', 'stats-tab-summary');
+  reg('button', 'stats-tab-history');
+  reg('div', 'stats-summary-pane');
+  reg('div', 'stats-history-pane');
+  reg('tbody', 'stats-history-list');
+  reg('p', 'stats-history-empty');
+  reg('button', 'btn-history-clear');
+  reg('span', 'stats-imported-won');
+  reg('span', 'stats-imported-lost');
+  reg('span', 'stats-imported-best');
+  reg('span', 'stats-imported-avg');
 
   // Analysis panel
   reg('div', 'analysis-panel');
@@ -267,6 +287,259 @@ describe('Statistics — imported/manual games', function () {
   assertEqual(imported.won, 1, 'manual entry win is tracked');
   assertEqual(imported.bestTime, 95, 'manual entry best time is tracked');
   assertEqual(Statistics.getStats().totalHintsUsed, 2, 'manual entry hints contribute to total stats');
+});
+
+// ─── StatisticsController — tab switching ───────────────────────────────────
+
+describe('StatisticsController — tab switching: summary → history', function () {
+  loadControllerModules();
+  resetStorage();
+  StatisticsController.init();
+
+  StatisticsController.switchTab('history');
+  var historyPane = document.getElementById('stats-history-pane');
+  var summaryPane = document.getElementById('stats-summary-pane');
+  var historyBtn  = document.getElementById('stats-tab-history');
+  var summaryBtn  = document.getElementById('stats-tab-summary');
+
+  assertEqual(historyPane.getAttribute('hidden'), null, 'history pane visible after switchTab("history")');
+  assert(summaryPane.getAttribute('hidden') !== null || summaryPane.hidden, 'summary pane hidden after switchTab("history")');
+  assertEqual(historyBtn.getAttribute('aria-selected'), 'true', 'history tab aria-selected=true');
+  assertEqual(summaryBtn.getAttribute('aria-selected'), 'false', 'summary tab aria-selected=false');
+});
+
+describe('StatisticsController — tab switching: history → summary', function () {
+  loadControllerModules();
+  resetStorage();
+  StatisticsController.init();
+  StatisticsController.switchTab('history');
+
+  StatisticsController.switchTab('summary');
+  var historyPane = document.getElementById('stats-history-pane');
+  var summaryPane = document.getElementById('stats-summary-pane');
+  var historyBtn  = document.getElementById('stats-tab-history');
+  var summaryBtn  = document.getElementById('stats-tab-summary');
+
+  assertEqual(summaryPane.getAttribute('hidden'), null, 'summary pane visible after switchTab("summary")');
+  assert(historyPane.getAttribute('hidden') !== null || historyPane.hidden, 'history pane hidden after switchTab("summary")');
+  assertEqual(summaryBtn.getAttribute('aria-selected'), 'true', 'summary tab aria-selected=true');
+  assertEqual(historyBtn.getAttribute('aria-selected'), 'false', 'history tab aria-selected=false');
+});
+
+describe('StatisticsController — history tab: empty state', function () {
+  loadControllerModules();
+  resetStorage();
+  History.clearHistory();
+  StatisticsController.init();
+
+  StatisticsController.switchTab('history');
+  var empty = document.getElementById('stats-history-empty');
+  assertEqual(empty.getAttribute('hidden'), null, 'empty message visible when no history');
+
+  var tbody = document.getElementById('stats-history-list');
+  assertEqual(tbody.children.length, 0, 'tbody has no rows when history is empty');
+});
+
+describe('StatisticsController — history tab: entries rendered', function () {
+  loadControllerModules();
+  resetStorage();
+  History.clearHistory();
+
+  History.recordHistory({ type: 'generated', difficulty: 'easy',     timeSeconds: 90,  mistakes: 0, outcome: 'win',  hintsUsed: 1 });
+  History.recordHistory({ type: 'daily',     difficulty: 'medium',   timeSeconds: 180, mistakes: 1, outcome: 'win',  hintsUsed: 0 });
+  History.recordHistory({ type: 'imported',  difficulty: 'imported', timeSeconds: 60,  mistakes: 2, outcome: 'loss', hintsUsed: 0 });
+
+  StatisticsController.init();
+  StatisticsController.switchTab('history');
+
+  var tbody = document.getElementById('stats-history-list');
+  assertEqual(tbody.children.length, 3, '3 rows rendered for 3 history entries');
+
+  var empty = document.getElementById('stats-history-empty');
+  assert(empty.getAttribute('hidden') !== null || empty.hidden, 'empty message hidden when entries exist');
+});
+
+describe('StatisticsController — history tab: reverse chronological order', function () {
+  loadControllerModules();
+  resetStorage();
+  History.clearHistory();
+
+  // Record entries with distinct timeSeconds to verify order
+  History.recordHistory({ type: 'generated', difficulty: 'easy', timeSeconds: 100, mistakes: 0, outcome: 'win', hintsUsed: 0 });
+  History.recordHistory({ type: 'generated', difficulty: 'easy', timeSeconds: 200, mistakes: 0, outcome: 'win', hintsUsed: 0 });
+  History.recordHistory({ type: 'generated', difficulty: 'easy', timeSeconds: 300, mistakes: 0, outcome: 'win', hintsUsed: 0 });
+
+  StatisticsController.init();
+  StatisticsController.switchTab('history');
+
+  var tbody = document.getElementById('stats-history-list');
+  var rows = tbody.children;
+  assertEqual(rows.length, 3, '3 rows rendered');
+  // Most recent (timeSeconds=300 → "05:00") should be first row
+  var firstTimeCell = rows[0].children[3]; // Time is 4th column (0-indexed: Date=0, Type=1, Diff=2, Time=3)
+  assertEqual(firstTimeCell.textContent, '05:00', 'most recent entry (300s → 05:00) is first row');
+  var lastTimeCell = rows[2].children[3];
+  assertEqual(lastTimeCell.textContent, '01:40', 'oldest entry (100s → 01:40) is last row');
+});
+
+describe('StatisticsController — history tab: outcome and difficulty display', function () {
+  loadControllerModules();
+  resetStorage();
+  History.clearHistory();
+
+  History.recordHistory({ type: 'generated', difficulty: 'hard',     timeSeconds: 300, mistakes: 0, outcome: 'win',  hintsUsed: 0 });
+  History.recordHistory({ type: 'imported',  difficulty: 'imported', timeSeconds: 60,  mistakes: 3, outcome: 'loss', hintsUsed: 0 });
+
+  StatisticsController.init();
+  StatisticsController.switchTab('history');
+
+  var tbody = document.getElementById('stats-history-list');
+  var rows = tbody.children;
+
+  // Most recent first: imported entry (loss) is row 0, generated entry (win) is row 1
+  var importedResultCell = rows[0].children[6]; // Result is 7th column (index 6)
+  assertEqual(importedResultCell.textContent, 'Failed', 'loss renders as "Failed"');
+
+  var importedDiffCell = rows[0].children[2]; // Diff is 3rd column (index 2)
+  assertEqual(importedDiffCell.textContent, '—', 'imported difficulty renders as "—"');
+
+  var generatedResultCell = rows[1].children[6];
+  assertEqual(generatedResultCell.textContent, 'Solved', 'win renders as "Solved"');
+
+  var generatedDiffCell = rows[1].children[2];
+  assertEqual(generatedDiffCell.textContent, 'hard', 'generated difficulty renders its label');
+});
+
+// ─── StatisticsController — clear history ───────────────────────────────────
+
+describe('StatisticsController — clear history: confirm clears history', function () {
+  loadControllerModules();
+  resetStorage();
+  History.clearHistory();
+  Statistics.reset();
+
+  // Record some entries
+  History.recordHistory({ type: 'generated', difficulty: 'easy',   timeSeconds: 100, mistakes: 0, outcome: 'win', hintsUsed: 0 });
+  History.recordHistory({ type: 'daily',     difficulty: 'medium', timeSeconds: 200, mistakes: 1, outcome: 'win', hintsUsed: 0 });
+
+  StatisticsController.init();
+  StatisticsController.switchTab('history');
+
+  // Verify entries exist before clear
+  var tbody = document.getElementById('stats-history-list');
+  assertEqual(tbody.children.length, 2, '2 rows before clear');
+
+  // Capture modal call
+  var capturedButtons = null;
+  var origShowModal = global.UI.showModal;
+  global.UI.showModal = function (opts) { capturedButtons = opts.buttons; };
+
+  // Click the clear button
+  var clearBtn = document.getElementById('btn-history-clear');
+  clearBtn.click();
+
+  assert(capturedButtons !== null, 'showModal was called');
+  assert(capturedButtons.length === 2, 'confirmation modal has 2 buttons');
+
+  // Invoke the primary (confirm) button's onClick
+  if (capturedButtons && capturedButtons[0] && capturedButtons[0].onClick) {
+    capturedButtons[0].onClick();
+  }
+
+  global.UI.showModal = origShowModal;
+
+  // History should be cleared
+  assertEqual(History.getHistory().length, 0, 'history cleared after confirm');
+
+  // History tab should show empty state
+  var empty = document.getElementById('stats-history-empty');
+  assertEqual(empty.getAttribute('hidden'), null, 'empty state shown after clear');
+
+  // History key is gone
+  assert(localStorage.getItem('sudoku-game-history') === null, 'sudoku-game-history key removed');
+});
+
+describe('StatisticsController — clear history: cancel leaves history intact', function () {
+  loadControllerModules();
+  resetStorage();
+  History.clearHistory();
+
+  History.recordHistory({ type: 'generated', difficulty: 'easy', timeSeconds: 100, mistakes: 0, outcome: 'win', hintsUsed: 0 });
+
+  StatisticsController.init();
+  StatisticsController.switchTab('history');
+
+  var capturedButtons = null;
+  var origShowModal = global.UI.showModal;
+  global.UI.showModal = function (opts) { capturedButtons = opts.buttons; };
+
+  var clearBtn = document.getElementById('btn-history-clear');
+  clearBtn.click();
+
+  assert(capturedButtons !== null, 'showModal was called');
+
+  // Cancel button has no onClick — no action taken
+  var cancelBtn = capturedButtons && capturedButtons[1];
+  if (cancelBtn && cancelBtn.onClick) cancelBtn.onClick();
+
+  global.UI.showModal = origShowModal;
+
+  // History must remain intact
+  assertEqual(History.getHistory().length, 1, 'history unchanged after cancel');
+
+  var tbody = document.getElementById('stats-history-list');
+  assertEqual(tbody.children.length, 1, 'table still shows 1 row after cancel');
+});
+
+describe('StatisticsController — clear history: statistics key isolation', function () {
+  loadControllerModules();
+  resetStorage();
+  History.clearHistory();
+  Statistics.reset();
+
+  History.recordHistory({ type: 'generated', difficulty: 'medium', timeSeconds: 300, mistakes: 0, outcome: 'win', hintsUsed: 0 });
+  Statistics.recordWin('medium', 300, 0, 0);
+
+  var statsBefore = localStorage.getItem('sudoku-statistics');
+  assert(statsBefore !== null, 'stats key exists before clear');
+
+  StatisticsController.init();
+  StatisticsController.switchTab('history');
+
+  // Directly confirm clear (bypass modal for isolation test)
+  var ok = History.clearHistory();
+  assert(ok, 'clearHistory returned true');
+  StatisticsController.refreshHistory();
+
+  var statsAfter = localStorage.getItem('sudoku-statistics');
+  assertEqual(statsAfter, statsBefore, 'sudoku-statistics unchanged after clearing history');
+  assert(localStorage.getItem('sudoku-game-history') === null, 'sudoku-game-history key removed');
+});
+
+describe('StatisticsController — clear history: failure handling', function () {
+  loadControllerModules();
+  resetStorage();
+  History.clearHistory();
+
+  History.recordHistory({ type: 'generated', difficulty: 'easy', timeSeconds: 60, mistakes: 0, outcome: 'win', hintsUsed: 0 });
+
+  StatisticsController.init();
+
+  // Simulate localStorage.removeItem failure
+  var origRemoveItem = localStorage.removeItem.bind(localStorage);
+  localStorage.removeItem = function (key) {
+    if (key === 'sudoku-game-history') throw new Error('Storage unavailable');
+    return origRemoveItem(key);
+  };
+
+  var clearResult = History.clearHistory();
+  assert(!clearResult, 'clearHistory returns false when removeItem throws');
+  assertEqual(History.getHistory().length, 1, 'history remains intact after failure');
+
+  localStorage.removeItem = origRemoveItem;
+
+  // Confirm that the history entry is still accessible after failed clear
+  assert(History.getHistory().length === 1, 'history entry still accessible after failed clear');
 });
 
 // ─── AnalysisController ─────────────────────────────────────────────────────

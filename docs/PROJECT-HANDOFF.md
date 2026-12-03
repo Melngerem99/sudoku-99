@@ -14,6 +14,13 @@ Sudoku-99 is a local-first Progressive Web App. The web application in `src/` an
 - Repository screenshots refreshed for dark desktop, light desktop, and mobile layouts
 - Window shim audit, DOM shim cleanup, and technique-splitting feasibility study
 - Phase 12.0 Manual Puzzle Entry: manual entry lifecycle, finish-entry validation (conflicts, no solution, multiple solutions), imported-puzzle statistics, candidate workflow, and session restoration
+- Phase 13.0 Local Performance History: complete
+  - Per-game history log in localStorage key `"sudoku-game-history"` (capped at 200 entries)
+  - Each entry records: date, puzzle type (generated/daily/imported/manual), difficulty, time, mistakes, outcome, hints used
+  - Statistics panel gained a History tab alongside the existing Summary tab; reverse-chronological, up to 100 visible entries
+  - Clear History confirmation workflow operates independently of aggregate statistics
+  - All puzzle types recorded; empty-mode excluded
+  - `recordWin`/`recordLoss` updated with `mistakes` parameter for forward-compatibility
 
 ## Verification and Bundle
 
@@ -37,7 +44,7 @@ Splitting `src/core/techniques.ts` could reduce module size but requires refacto
 ## Open Product and Release Work
 
 - Complete Phase 11.6 manual screen-reader, keyboard, installed-PWA, offline, persistence, and mobile acceptance. Use the [release validation checklist](PHASE-11.6-MANUAL-VALIDATION-CHECKLIST.md).
-- Consider the optional first-game orientation and post-game performance history from the feature-gap assessment
+- Consider the optional first-game orientation from the feature-gap assessment
 
 Phase 11.1-11.5 engineering changes are implemented and automated verification is green. Manual accessibility and installed-device acceptance remain outstanding. Do not describe the app as fully WCAG-conformant until those checks are resolved and verified.
 

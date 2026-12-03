@@ -108,14 +108,14 @@ let future: Snapshot[];                // redo stack
 
 - **Bundler:** esbuild (IIFE bundle for production, CJS for tests)
 - **Language:** TypeScript (`strict: true`, `exactOptionalPropertyTypes: true`)
-- **Tests:** Custom Node.js runner (400 tests)
+- **Tests:** Custom Node.js runner (702 tests as of Phase 12.0)
 - **Type checking:** `tsc --noEmit`
 
 ```
 npm run build      → web/dist/main.js (~91KB IIFE, ~27KB gzip)
 npm run build:test → web/dist/test-bundle.cjs (test bundle)
 npm run typecheck  → tsc --noEmit (strict mode)
-npm test           → 400 tests
+npm test           → 702 tests (as of Phase 12.0)
 npm run verify     → build + typecheck + test
 ```
 
@@ -131,6 +131,7 @@ npm run verify     → build + typecheck + test
 | `src/services/daily.ts` | Daily challenge and date-bound progress |
 | `src/services/persistence.ts` | Standard-game save/restore |
 | `src/services/statistics.ts` | Performance tracking |
+| `src/services/history.ts` | Per-game history log (Phase 13.0) |
 | `src/services/library.ts` | Puzzle library |
 | `src/services/import-export.ts` | Puzzle I/O |
 | `src/ui/ui.ts` | DOM rendering and panels |

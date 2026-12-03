@@ -28,6 +28,10 @@ Completed. Supports generated, imported, and daily timed games; pauses on explic
 
 Completed. Players can enter their own puzzle givens directly into the grid. The workflow validates for row/column/box conflicts, no-solution boards, and ambiguous puzzles before converting to a live game. Imported-puzzle statistics are tracked in the existing statistics service. Candidate auto-fill is available after entry. Full session backup and restore is supported so cancel always restores the previous game.
 
+### Phase 13.0 — Local Performance History
+
+Completed. Every finished game (generated, daily, imported, manual) is appended to a capped localStorage log of up to 200 entries, each recording date, puzzle type, difficulty, time, mistakes, outcome, and hints used. The Statistics panel gained a two-tab interface: the existing Summary tab is unchanged and a new History tab shows up to 100 recent games in reverse chronological order. A Clear History confirmation workflow deletes only the history log and leaves aggregate statistics untouched.
+
 ## Open Release Readiness
 
 - Complete manual accessibility, installed-PWA, offline, persistence, and mobile release acceptance using the [Phase 11.6 checklist](PHASE-11.6-MANUAL-VALIDATION-CHECKLIST.md).
@@ -36,8 +40,7 @@ Phase 11.1-11.5 engineering remediations are complete; manual release sign-off r
 
 ## Product Opportunities
 
-1. Add a local recent-session history and post-game performance review.
-2. Prototype a short, skippable first-game orientation, replayable from Settings.
-3. Validate demand before investing in technique practice or Sudoku variants.
+1. Prototype a short, skippable first-game orientation, replayable from Settings.
+2. Validate demand before investing in technique practice or Sudoku variants.
 
 See [FEATURE-GAP-ASSESSMENT.md](FEATURE-GAP-ASSESSMENT.md) for prioritization and [PROJECT-HANDOFF.md](PROJECT-HANDOFF.md) for current verification and ownership details.

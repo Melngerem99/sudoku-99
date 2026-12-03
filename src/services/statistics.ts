@@ -80,7 +80,14 @@ export function recordGameStart(difficulty: string): void {
   if (d) { d.started++; saveStats(stats); }
 }
 
-export function recordWin(difficulty: string, timeSeconds: number, hintsUsed: number): void {
+/**
+ * Record a completed win for the given difficulty.
+ * @param difficulty  One of "easy" | "medium" | "hard" | "expert" | "imported"
+ * @param timeSeconds Elapsed active time in whole seconds (non-negative integer)
+ * @param hintsUsed   Number of hints requested this game (non-negative integer)
+ * @param mistakes    Number of mistakes made 0–3 (accepted for API forward-compatibility; not stored in aggregate stats)
+ */
+export function recordWin(difficulty: string, timeSeconds: number, hintsUsed: number, mistakes: number): void {
   const d = stats.perDifficulty[difficulty];
   if (!d) return;
   d.won++;
@@ -94,7 +101,14 @@ export function recordWin(difficulty: string, timeSeconds: number, hintsUsed: nu
   saveStats(stats);
 }
 
-export function recordLoss(difficulty: string, timeSeconds: number, hintsUsed: number): void {
+/**
+ * Record a completed loss for the given difficulty.
+ * @param difficulty  One of "easy" | "medium" | "hard" | "expert" | "imported"
+ * @param timeSeconds Elapsed active time in whole seconds (non-negative integer)
+ * @param hintsUsed   Number of hints requested this game (non-negative integer)
+ * @param mistakes    Number of mistakes made 0–3 (accepted for API forward-compatibility; not stored in aggregate stats)
+ */
+export function recordLoss(difficulty: string, timeSeconds: number, hintsUsed: number, mistakes: number): void {
   const d = stats.perDifficulty[difficulty];
   if (!d) return;
   d.lost++;
